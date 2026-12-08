@@ -16,7 +16,8 @@ void main() {
           ..src = 'unity/index.html'
           ..style.border = 'none'
           ..style.width = '100%'
-          ..style.height = '100%';
+          ..style.height = '100%'
+          ..style.filter = 'brightness(1.0) contrast(1.05)';
         return iframe;
       },
     );
@@ -34,7 +35,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF050914),
+        // Fundo mais claro (era 0xFF050914)
+        scaffoldBackgroundColor: const Color(0xFF0F1B33),
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blueAccent,
           brightness: Brightness.dark,
@@ -150,16 +152,16 @@ class _MyHomePageState extends State<MyHomePage>
                                 vertical: 10,
                               ),
                               decoration: BoxDecoration(
-                                color: Theme.of(context).scaffoldBackgroundColor
-                                    .withValues(alpha: 0.88),
+                                // Antes: scaffoldBackgroundColor com 0.88
+                                color: const Color(0xE60F1B33),
                                 borderRadius: BorderRadius.circular(16),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.blueAccent.withValues(
-                                      alpha: 0.18,
+                                      alpha: 0.28,
                                     ),
-                                    blurRadius: 24,
-                                    spreadRadius: 2,
+                                    blurRadius: 28,
+                                    spreadRadius: 3,
                                   ),
                                 ],
                               ),
@@ -226,11 +228,12 @@ class _MyHomePageState extends State<MyHomePage>
                               label: const Text('PLAY'),
                               style: ElevatedButton.styleFrom(
                                 foregroundColor: Colors.cyanAccent,
-                                backgroundColor: const Color(0xE6081427),
+                                // Antes: 0xE6081427
+                                backgroundColor: const Color(0xE613254A),
                                 shadowColor: Colors.cyanAccent.withValues(
-                                  alpha: 0.65,
+                                  alpha: 0.75,
                                 ),
-                                elevation: 12,
+                                elevation: 14,
                                 side: const BorderSide(
                                   color: Colors.cyanAccent,
                                   width: 1.5,
@@ -347,13 +350,41 @@ class _GameScreenState extends State<GameScreen> {
   bool _showCharacterInfo = false;
 
   final characters = const [
-    {'name': 'MCUnity Cyber', 'desc': 'Manequim Cibernético', 'icon': Icons.smart_toy_rounded},
-    {'name': 'HumanM Citizen', 'desc': 'Cidadão Humano da Cidade', 'icon': Icons.person_rounded},
-    {'name': 'Cyber Neon Cyan', 'desc': 'Humano com Traje Ciano Emissivo', 'icon': Icons.bolt_rounded},
-    {'name': 'Cyber Neon Pink', 'desc': 'Humano com Traje Rosa Emissivo', 'icon': Icons.favorite_rounded},
-    {'name': 'Dyp Penguin', 'desc': 'Pinguim Clássico Dyp', 'icon': Icons.pets_rounded},
-    {'name': 'Nice Penguin', 'desc': 'Pinguim Amigável', 'icon': Icons.sentiment_satisfied_alt_rounded},
-    {'name': 'Bad Penguin', 'desc': 'Pinguim de Combate', 'icon': Icons.shield_rounded},
+    {
+      'name': 'MCUnity Cyber',
+      'desc': 'Manequim Cibernético',
+      'icon': Icons.smart_toy_rounded,
+    },
+    {
+      'name': 'HumanM Citizen',
+      'desc': 'Cidadão Humano da Cidade',
+      'icon': Icons.person_rounded,
+    },
+    {
+      'name': 'Cyber Neon Cyan',
+      'desc': 'Humano com Traje Ciano Emissivo',
+      'icon': Icons.bolt_rounded,
+    },
+    {
+      'name': 'Cyber Neon Pink',
+      'desc': 'Humano com Traje Rosa Emissivo',
+      'icon': Icons.favorite_rounded,
+    },
+    {
+      'name': 'Dyp Penguin',
+      'desc': 'Pinguim Clássico Dyp',
+      'icon': Icons.pets_rounded,
+    },
+    {
+      'name': 'Nice Penguin',
+      'desc': 'Pinguim Amigável',
+      'icon': Icons.sentiment_satisfied_alt_rounded,
+    },
+    {
+      'name': 'Bad Penguin',
+      'desc': 'Pinguim de Combate',
+      'icon': Icons.shield_rounded,
+    },
   ];
 
   @override
@@ -368,7 +399,10 @@ class _GameScreenState extends State<GameScreen> {
             const CustomPaint(painter: QuantumBackgroundPainter()),
             SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
                 child: Column(
                   children: [
                     Row(
@@ -376,7 +410,10 @@ class _GameScreenState extends State<GameScreen> {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.arrow_back_rounded, color: Colors.cyanAccent),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.cyanAccent,
+                          ),
                           tooltip: 'Voltar ao Menu',
                         ),
                         const Text(
@@ -386,7 +423,12 @@ class _GameScreenState extends State<GameScreen> {
                             fontSize: 22,
                             fontWeight: FontWeight.w300,
                             letterSpacing: 6,
-                            shadows: [Shadow(color: Colors.cyanAccent, blurRadius: 12)],
+                            shadows: [
+                              Shadow(
+                                color: Colors.cyanAccent,
+                                blurRadius: 12,
+                              ),
+                            ],
                           ),
                         ),
                         IconButton(
@@ -396,10 +438,14 @@ class _GameScreenState extends State<GameScreen> {
                             });
                           },
                           icon: Icon(
-                            _showCharacterInfo ? Icons.videogame_asset_rounded : Icons.info_outline_rounded,
+                            _showCharacterInfo
+                                ? Icons.videogame_asset_rounded
+                                : Icons.info_outline_rounded,
                             color: Colors.cyanAccent,
                           ),
-                          tooltip: _showCharacterInfo ? 'Voltar ao Jogo WebGL' : 'Ver Personagens & Controles',
+                          tooltip: _showCharacterInfo
+                              ? 'Voltar ao Jogo WebGL'
+                              : 'Ver Personagens & Controles',
                         ),
                       ],
                     ),
@@ -417,13 +463,16 @@ class _GameScreenState extends State<GameScreen> {
                       constraints: const BoxConstraints(maxWidth: 680),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xE6081427),
+                        // Antes: 0xE6081427
+                        color: const Color(0xE613254A),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: Colors.cyanAccent.withValues(alpha: 0.5),
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.cyanAccent.withValues(alpha: 0.12),
-                            blurRadius: 20,
+                            color: Colors.cyanAccent.withValues(alpha: 0.18),
+                            blurRadius: 24,
                           ),
                         ],
                       ),
@@ -432,7 +481,11 @@ class _GameScreenState extends State<GameScreen> {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.groups_rounded, color: Colors.cyanAccent, size: 22),
+                              Icon(
+                                Icons.groups_rounded,
+                                color: Colors.cyanAccent,
+                                size: 22,
+                              ),
                               SizedBox(width: 10),
                               Expanded(
                                 child: Text(
@@ -458,15 +511,24 @@ class _GameScreenState extends State<GameScreen> {
                                 decoration: BoxDecoration(
                                   color: Colors.black38,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.4)),
+                                  border: Border.all(
+                                    color: Colors.blueAccent.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
                                 ),
                                 child: Row(
                                   children: [
-                                    Icon(c['icon'] as IconData, color: Colors.cyanAccent, size: 24),
+                                    Icon(
+                                      c['icon'] as IconData,
+                                      color: Colors.cyanAccent,
+                                      size: 24,
+                                    ),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             c['name'] as String,
@@ -500,17 +562,36 @@ class _GameScreenState extends State<GameScreen> {
                       constraints: const BoxConstraints(maxWidth: 680),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xE6081427),
+                        // Antes: 0xE6081427
+                        color: const Color(0xE613254A),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: Colors.blueAccent.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _ControlBadge(icon: Icons.sports_esports_rounded, label: 'WASD / Touch', action: 'Mover'),
-                          _ControlBadge(icon: Icons.swap_horiz_rounded, label: 'C / CHAR', action: 'Trocar Personagem'),
-                          _ControlBadge(icon: Icons.directions_car_rounded, label: 'E / ENTER', action: 'Entrar Veículo'),
-                          _ControlBadge(icon: Icons.space_bar_rounded, label: 'SPACE / JUMP', action: 'Pular'),
+                          _ControlBadge(
+                            icon: Icons.sports_esports_rounded,
+                            label: 'WASD / Joystick',
+                            action: 'Mover',
+                          ),
+                          _ControlBadge(
+                            icon: Icons.swap_horiz_rounded,
+                            label: 'C / CHAR',
+                            action: 'Trocar Personagem',
+                          ),
+                          _ControlBadge(
+                            icon: Icons.directions_car_rounded,
+                            label: 'E / ENTER',
+                            action: 'Entrar Veículo',
+                          ),
+                          _ControlBadge(
+                            icon: Icons.space_bar_rounded,
+                            label: 'SPACE / JUMP',
+                            action: 'Pular',
+                          ),
                         ],
                       ),
                     ),
@@ -521,7 +602,10 @@ class _GameScreenState extends State<GameScreen> {
                       label: const Text('VOLTAR AO MENU'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.cyanAccent,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
                         side: const BorderSide(color: Colors.cyanAccent),
                       ),
                     ),
@@ -536,10 +620,13 @@ class _GameScreenState extends State<GameScreen> {
               left: 20,
               child: SafeArea(
                 child: CircleAvatar(
-                  backgroundColor: const Color(0xCC050914),
+                  // Antes: 0xCC050914
+                  backgroundColor: const Color(0xCC13254A),
                   child: IconButton(
                     icon: Icon(
-                      _showCharacterInfo ? Icons.videogame_asset_rounded : Icons.arrow_back_rounded,
+                      _showCharacterInfo
+                          ? Icons.videogame_asset_rounded
+                          : Icons.arrow_back_rounded,
                       color: Colors.cyanAccent,
                     ),
                     onPressed: () {
@@ -581,7 +668,11 @@ class _ControlBadge extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 11,
+          ),
         ),
         Text(
           action,
@@ -599,7 +690,8 @@ class QuantumBackgroundPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final background = Paint()
       ..shader = const RadialGradient(
-        colors: [Color(0xFF0B1830), Color(0xFF050914)],
+        // Antes: #0B1830 → #050914
+        colors: [Color(0xFF1B2E52), Color(0xFF0F1B33)],
         radius: 1.1,
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, background);
@@ -615,8 +707,9 @@ class QuantumBackgroundPainter extends CustomPainter {
           fontSize: 54,
           fontWeight: FontWeight.w600,
           letterSpacing: 7,
-          color: Color(0x1A55DFFF),
-          shadows: [Shadow(color: Color(0x143B82F6), blurRadius: 14)],
+          // Antes: 0x1A55DFFF (quase invisível)
+          color: Color(0x3355DFFF),
+          shadows: [Shadow(color: Color(0x223B82F6), blurRadius: 14)],
         ),
       ),
     )..layout();

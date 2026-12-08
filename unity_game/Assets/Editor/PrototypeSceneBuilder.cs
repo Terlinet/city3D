@@ -77,22 +77,20 @@ public static class PrototypeSceneBuilder
         var scene = EditorSceneManager.NewScene(
             NewSceneSetup.EmptyScene, NewSceneMode.Single);
         System.IO.Directory.CreateDirectory("Assets/Materials");
-        RenderSettings.ambientLight = new Color(0.18f, 0.22f, 0.32f);
-        RenderSettings.fog = true;
-        RenderSettings.fogColor = NightSky;
-        RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogDensity = 0.004f;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.45f, 0.52f, 0.65f);
+        RenderSettings.fog = false;
 
-        CreateMaterial("Ground", new Color(0.035f, 0.045f, 0.075f));
-        CreateMaterial("Road", new Color(0.055f, 0.07f, 0.105f));
-        CreateMaterial("RoadMarking", new Color(0.16f, 0.76f, 0.92f), true);
-        CreateMaterial("BuildingDark", new Color(0.065f, 0.09f, 0.15f));
-        CreateMaterial("BuildingLight", new Color(0.11f, 0.13f, 0.2f));
+        CreateMaterial("Ground", new Color(0.3f, 0.35f, 0.45f));
+        CreateMaterial("Road", new Color(0.25f, 0.28f, 0.35f));
+        CreateMaterial("RoadMarking", new Color(0.2f, 0.85f, 1f), true);
+        CreateMaterial("BuildingDark", new Color(0.4f, 0.45f, 0.55f));
+        CreateMaterial("BuildingLight", new Color(0.65f, 0.7f, 0.8f));
         CreateMaterial("Cyan", NeonCyan, true);
         CreateMaterial("Pink", NeonPink, true);
-        CreateMaterial("CarBody", new Color(0.04f, 0.12f, 0.22f));
-        CreateMaterial("CarGlass", new Color(0.1f, 0.58f, 0.72f), true);
-        CreateMaterial("Tire", new Color(0.018f, 0.025f, 0.035f));
+        CreateMaterial("CarBody", new Color(0.15f, 0.45f, 0.8f));
+        CreateMaterial("CarGlass", new Color(0.15f, 0.65f, 0.85f), true);
+        CreateMaterial("Tire", new Color(0.1f, 0.1f, 0.12f));
 
         BuildCity();
         BuildCityResidents(playerAnimatorController);
@@ -123,6 +121,37 @@ public static class PrototypeSceneBuilder
     {
         Build();
         Validate();
+    }
+
+    [MenuItem("TerlineT/Build WebGL")]
+    public static void BuildAndExportWebGL()
+    {
+        Build();
+        Validate();
+
+        var previousCompression = PlayerSettings.WebGL.compressionFormat;
+        try
+        {
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            const string outputDir = "Builds/unity";
+            System.IO.Directory.CreateDirectory(outputDir);
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/Scenes/CityPrototype.unity" },
+                locationPathName = outputDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new System.InvalidOperationException(
+                    $"WebGL build failed: {report.summary.result}");
+            Debug.Log($"WebGL build succeeded: {outputDir}");
+        }
+        finally
+        {
+            PlayerSettings.WebGL.compressionFormat = previousCompression;
+        }
     }
 
     [MenuItem("TerlineT/Validate City Prototype Scene")]
@@ -196,6 +225,10 @@ public static class PrototypeSceneBuilder
         if (minimap == null || !minimap.IsConfigured)
             throw new System.InvalidOperationException(
                 "The city minimap or its player/destination markers are not configured.");
+        var joystick = Object.FindObjectOfType<VirtualJoystick>();
+        if (joystick == null || !joystick.IsConfigured)
+            throw new System.InvalidOperationException(
+                "The virtual joystick control is missing or incomplete.");
 
         var buildings = scene.GetRootGameObjects()
             .Count(gameObject => gameObject.name.StartsWith("City Building "));
@@ -784,6 +817,8 @@ public static class PrototypeSceneBuilder
         cameraObject.tag = "MainCamera";
         cameraObject.transform.position = target.position + new Vector3(0f, 3.2f, -6.5f);
         var camera = cameraObject.AddComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(0.25f, 0.45f, 0.75f);
         camera.fieldOfView = 65f;
         camera.nearClipPlane = 0.1f;
         camera.farClipPlane = 350f;
@@ -795,12 +830,12 @@ public static class PrototypeSceneBuilder
 
     private static void BuildLighting()
     {
-        var lightObject = new GameObject("Moonlight");
-        lightObject.transform.rotation = Quaternion.Euler(48f, -28f, 0f);
+        var lightObject = new GameObject("Sunlight");
+        lightObject.transform.rotation = Quaternion.Euler(50f, 30f, 0f);
         var light = lightObject.AddComponent<Light>();
         light.type = LightType.Directional;
-        light.color = new Color(0.38f, 0.58f, 1f);
-        light.intensity = 0.65f;
+        light.color = new Color(1f, 0.96f, 0.9f);
+        light.intensity = 1.0f;
     }
 
     private static void BuildPostProcessing()
@@ -832,14 +867,8 @@ public static class PrototypeSceneBuilder
 
         BuildMinimap(canvas.transform, player, destination);
 
-        CreateHudButton(canvas.transform, "W", MobileControlAction.Forward,
-            new Vector2(0f, 0f), new Vector2(175f, 285f));
-        CreateHudButton(canvas.transform, "S", MobileControlAction.Backward,
-            new Vector2(0f, 0f), new Vector2(175f, 120f));
-        CreateHudButton(canvas.transform, "A", MobileControlAction.Left,
-            new Vector2(0f, 0f), new Vector2(80f, 200f));
-        CreateHudButton(canvas.transform, "D", MobileControlAction.Right,
-            new Vector2(0f, 0f), new Vector2(270f, 200f));
+        CreateVirtualJoystick(canvas.transform,
+            new Vector2(0f, 0f), new Vector2(185f, 185f), 240f, 96f, 88f);
         CreateHudButton(canvas.transform, "CHAR", MobileControlAction.SwapCharacter,
             new Vector2(1f, 0f), new Vector2(-175f, 590f), new Vector2(150f, 90f));
         CreateHudButton(canvas.transform, "SPRINT", MobileControlAction.Sprint,
@@ -850,10 +879,61 @@ public static class PrototypeSceneBuilder
             new Vector2(1f, 0f), new Vector2(-175f, 155f), new Vector2(210f, 90f));
 
         var instructions = CreateHudButton(canvas.transform,
-            "WASD / TOUCH  -  SHIFT: RUN  -  SPACE: JUMP  -  C: CHAR  -  E: CAR",
+            "WASD / JOYSTICK  -  SHIFT: RUN  -  SPACE: JUMP  -  C: CHAR  -  E: CAR",
             MobileControlAction.Interact,
             new Vector2(0f, 1f), new Vector2(380f, -48f), new Vector2(680f, 52f));
         instructions.GetComponent<Button>().interactable = false;
+    }
+
+    private static GameObject CreateVirtualJoystick(
+        Transform parent,
+        Vector2 anchor,
+        Vector2 position,
+        float baseSize,
+        float knobSize,
+        float maxRadius)
+    {
+        var baseObject = new GameObject("Virtual Joystick");
+        baseObject.transform.SetParent(parent, false);
+        var baseRect = baseObject.AddComponent<RectTransform>();
+        baseRect.anchorMin = anchor;
+        baseRect.anchorMax = anchor;
+        baseRect.pivot = new Vector2(0.5f, 0.5f);
+        baseRect.anchoredPosition = position;
+        baseRect.sizeDelta = new Vector2(baseSize, baseSize);
+
+        var baseImage = baseObject.AddComponent<Image>();
+        baseImage.color = new Color(0.015f, 0.07f, 0.13f, 0.48f);
+
+        var ringObject = new GameObject("Joystick Ring");
+        ringObject.transform.SetParent(baseObject.transform, false);
+        var ringRect = ringObject.AddComponent<RectTransform>();
+        ringRect.anchorMin = new Vector2(0.5f, 0.5f);
+        ringRect.anchorMax = new Vector2(0.5f, 0.5f);
+        ringRect.pivot = new Vector2(0.5f, 0.5f);
+        ringRect.anchoredPosition = Vector2.zero;
+        var ringDiameter = maxRadius * 2f + 22f;
+        ringRect.sizeDelta = new Vector2(ringDiameter, ringDiameter);
+        var ringImage = ringObject.AddComponent<Image>();
+        ringImage.color = new Color(0.1f, 0.85f, 1f, 0.45f);
+        ringImage.raycastTarget = false;
+
+        var knobObject = new GameObject("Joystick Knob");
+        knobObject.transform.SetParent(baseObject.transform, false);
+        var knobRect = knobObject.AddComponent<RectTransform>();
+        knobRect.anchorMin = new Vector2(0.5f, 0.5f);
+        knobRect.anchorMax = new Vector2(0.5f, 0.5f);
+        knobRect.pivot = new Vector2(0.5f, 0.5f);
+        knobRect.anchoredPosition = Vector2.zero;
+        knobRect.sizeDelta = new Vector2(knobSize, knobSize);
+        var knobImage = knobObject.AddComponent<Image>();
+        knobImage.color = new Color(0.92f, 0.98f, 1f, 0.84f);
+        knobImage.raycastTarget = false;
+
+        var joystick = baseObject.AddComponent<VirtualJoystick>();
+        joystick.Initialize(
+            baseRect, knobRect, baseImage, ringImage, knobImage, maxRadius);
+        return baseObject;
     }
 
     private static void BuildMinimap(

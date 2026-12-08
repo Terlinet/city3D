@@ -56,12 +56,13 @@
         updateBannerVisibility();
       }
 
+      var ts = Date.now();
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/unity.loader.js";
+      var loaderUrl = buildUrl + "/unity.loader.js?v=" + ts;
       var config = {
-        dataUrl: buildUrl + "/unity.data",
-        frameworkUrl: buildUrl + "/unity.framework.js",
-        codeUrl: buildUrl + "/unity.wasm",
+        dataUrl: buildUrl + "/unity.data?v=" + ts,
+        frameworkUrl: buildUrl + "/unity.framework.js?v=" + ts,
+        codeUrl: buildUrl + "/unity.wasm?v=" + ts,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "TerlineT",
         productName: "TerlineT Cyber City",

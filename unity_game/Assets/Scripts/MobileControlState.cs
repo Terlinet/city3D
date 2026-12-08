@@ -20,17 +20,37 @@ public static class MobileControlState
     private static readonly HashSet<MobileControlAction> HeldActions =
         new HashSet<MobileControlAction>();
 
+    private static Vector2 joystickAxis;
+
+    public static Vector2 JoystickAxis => joystickAxis;
+
     public static float Horizontal =>
-        (HeldActions.Contains(MobileControlAction.Right) ? 1f : 0f) -
-        (HeldActions.Contains(MobileControlAction.Left) ? 1f : 0f);
+        Mathf.Clamp(
+            joystickAxis.x +
+            (HeldActions.Contains(MobileControlAction.Right) ? 1f : 0f) -
+            (HeldActions.Contains(MobileControlAction.Left) ? 1f : 0f),
+            -1f, 1f);
 
     public static float Vertical =>
-        (HeldActions.Contains(MobileControlAction.Forward) ? 1f : 0f) -
-        (HeldActions.Contains(MobileControlAction.Backward) ? 1f : 0f);
+        Mathf.Clamp(
+            joystickAxis.y +
+            (HeldActions.Contains(MobileControlAction.Forward) ? 1f : 0f) -
+            (HeldActions.Contains(MobileControlAction.Backward) ? 1f : 0f),
+            -1f, 1f);
 
     public static bool InteractRequested { get; private set; }
     public static bool JumpRequested { get; private set; }
     public static bool SwapCharacterRequested { get; private set; }
+
+    public static void SetJoystick(Vector2 axis)
+    {
+        joystickAxis = Vector2.ClampMagnitude(axis, 1f);
+    }
+
+    public static void ResetJoystick()
+    {
+        joystickAxis = Vector2.zero;
+    }
 
     public static bool IsHeld(MobileControlAction action) =>
         HeldActions.Contains(action);
@@ -87,7 +107,7 @@ public static class MobileControlState
 }
 
 public sealed class TouchControlButton : MonoBehaviour, IPointerDownHandler,
-    IPointerUpHandler, IPointerClickHandler
+    IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
 {
     [SerializeField] private MobileControlAction action;
     [SerializeField] private Text label;
@@ -109,6 +129,12 @@ public sealed class TouchControlButton : MonoBehaviour, IPointerDownHandler,
     public void OnPointerUp(PointerEventData eventData)
     {
         MobileControlState.SetHeld(action, false);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (action == MobileControlAction.Sprint)
+            MobileControlState.SetHeld(action, false);
     }
 
     public void OnPointerClick(PointerEventData eventData)

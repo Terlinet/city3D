@@ -131,8 +131,10 @@ public sealed class ThirdPersonMovement : MonoBehaviour
                          MobileControlState.IsHeld(MobileControlAction.Sprint));
         if (characterAnimator != null && characterAnimator.isActiveAndEnabled)
         {
-            characterAnimator.SetFloat(
-                "MoveSpeed", direction.magnitude * (isRunning ? 2f : 1f));
+            var animSpeed = direction.sqrMagnitude > 0.001f
+                ? Mathf.Max(0.15f, direction.magnitude) * (isRunning ? 2f : 1f)
+                : 0f;
+            characterAnimator.SetFloat("MoveSpeed", animSpeed);
             characterAnimator.SetBool("IsRunning", isRunning);
             characterAnimator.SetBool("IsGrounded", characterController.isGrounded);
         }
