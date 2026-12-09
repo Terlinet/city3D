@@ -59,9 +59,9 @@
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/unity.loader.js";
       var config = {
-        dataUrl: buildUrl + "/unity.data",
-        frameworkUrl: buildUrl + "/unity.framework.js",
-        codeUrl: buildUrl + "/unity.wasm",
+        dataUrl: buildUrl + "/unity.data.gz",
+        frameworkUrl: buildUrl + "/unity.framework.js.gz",
+        codeUrl: buildUrl + "/unity.wasm.gz",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "TerlineT",
         productName: "TerlineT Cyber City",
@@ -101,11 +101,10 @@
 
 
       } else {
-        // Fullscreen style for desktop as well:
-        container.className = "unity-mobile";
-        canvas.className = "unity-mobile";
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
       }
 
       loadingBar.style.display = "block";
